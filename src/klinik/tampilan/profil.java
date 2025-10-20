@@ -8,10 +8,10 @@ import javax.swing.JOptionPane;
 
 public class profil extends javax.swing.JInternalFrame {
 
-    private final String kdPetugas; // Changed to match naming convention in menu_utama
+    private final String kdPetugas;
 
     public profil(String kdPetugas) {
-        this.kdPetugas = kdPetugas; // Store the passed kd_petugas
+        this.kdPetugas = kdPetugas;
         initComponents();
         txtKdPetugas.setEnabled(false);
         loadUserData();

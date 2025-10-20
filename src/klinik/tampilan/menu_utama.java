@@ -71,8 +71,8 @@ public class menu_utama extends javax.swing.JFrame {
             btnObat.setVisible(true);
             btnTindakan.setVisible(true);
             btnPasien.setVisible(true);
-            btnKunjungan.setVisible(false);
-            btnMedis.setVisible(false);
+            btnKunjungan.setVisible(true);
+            btnMedis.setVisible(true);
             btnUser.setVisible(true);
             txtTransaksi.setVisible(false);
         } else if (role.equalsIgnoreCase("resepsionis")) {
@@ -107,6 +107,7 @@ public class menu_utama extends javax.swing.JFrame {
             btnUser.setVisible(false);
             txtMaster.setVisible(false);
             txtMaster.setText("Data Pasien");
+            profil.setVisible(false);
         } else {
             btnDokter.setVisible(false);
             btnObat.setVisible(false);
@@ -171,7 +172,7 @@ public class menu_utama extends javax.swing.JFrame {
         desktop.setLayout(desktopLayout);
         desktopLayout.setHorizontalGroup(
             desktopLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, 725, Short.MAX_VALUE)
+            .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(desktopLayout.createSequentialGroup()
                 .addGap(34, 34, 34)
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 325, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -182,7 +183,7 @@ public class menu_utama extends javax.swing.JFrame {
             .addGroup(desktopLayout.createSequentialGroup()
                 .addGap(32, 32, 32)
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 718, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jLabel4)
                 .addGap(0, 0, 0))
         );
@@ -421,8 +422,8 @@ public class menu_utama extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(desktop, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE))))
+                        .addComponent(desktop)
+                        .addGap(0, 0, 0))))
         );
 
         pack();

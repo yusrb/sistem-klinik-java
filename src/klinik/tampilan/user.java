@@ -42,21 +42,31 @@ public class user extends javax.swing.JInternalFrame {
     }
 
     private void autoNumber() {
-        String sql = "SELECT MAX(CAST(SUBSTR(kd_petugas, 3) AS UNSIGNED)) AS nomor FROM t_petugas";
+
+        String sql = "SELECT MAX(CAST(SUBSTR(kd_petugas, 4) AS UNSIGNED)) AS nomor FROM t_petugas";
+        
         try (Connection conn = klinik.koneksi.koneksi.getDB();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
-            String nextKode = "PT00001"; // Default code for Petugas
+            
+            String nextKode = "PTG0001";
+            
             if (rs.next()) {
                 Object result = rs.getObject("nomor");
+                
                 if (result != null) {
                     int no = rs.getInt("nomor") + 1;
-                    nextKode = String.format("PT%04d", no);
+                    
+                    nextKode = String.format("PTG%04d", no);
                 }
             }
+            
             txtKdPetugas.setText(nextKode);
+            
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal menghasilkan nomor otomatis: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(null, "Gagal menghasilkan nomor otomatis: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (UnsupportedOperationException e) {
+             JOptionPane.showMessageDialog(null, "Error Koneksi Database: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -308,6 +318,12 @@ public class user extends javax.swing.JInternalFrame {
 
         jLabel1.setText("Kode Petugas");
 
+        txtUsername.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                txtUsernameKeyPressed(evt);
+            }
+        });
+
         jLabel2.setText("Username");
 
         btnTambah.setText("Tambah");
@@ -319,6 +335,12 @@ public class user extends javax.swing.JInternalFrame {
         });
 
         jLabel5.setText("Nomor Handphone");
+
+        txtHpPetugas.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                txtHpPetugasKeyPressed(evt);
+            }
+        });
 
         btnUbah.setText("Ubah");
         btnUbah.setPreferredSize(new java.awt.Dimension(97, 48));
@@ -352,12 +374,28 @@ public class user extends javax.swing.JInternalFrame {
                 cmbRoleActionPerformed(evt);
             }
         });
+        cmbRole.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                cmbRoleKeyPressed(evt);
+            }
+        });
 
         jLabel3.setText("Jenis Kelamin");
 
         cmbJenisKelamin.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Laki-Laki", "Perempuan" }));
+        cmbJenisKelamin.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                cmbJenisKelaminKeyPressed(evt);
+            }
+        });
 
         jLabel4.setText("Nama Lengkap");
+
+        txtNmLengkap.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                txtNmLengkapKeyPressed(evt);
+            }
+        });
 
         jLabel7.setText("Password");
 
@@ -366,12 +404,22 @@ public class user extends javax.swing.JInternalFrame {
                 txtPasswordActionPerformed(evt);
             }
         });
+        txtPassword.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                txtPasswordKeyPressed(evt);
+            }
+        });
 
         jLabel8.setText("Konfirmasi Password");
 
         txtConfirmPassword.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtConfirmPasswordActionPerformed(evt);
+            }
+        });
+        txtConfirmPassword.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                txtConfirmPasswordKeyPressed(evt);
             }
         });
 
@@ -440,7 +488,7 @@ public class user extends javax.swing.JInternalFrame {
                 .addComponent(jLabel7)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel8)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(txtConfirmPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -489,8 +537,8 @@ public class user extends javax.swing.JInternalFrame {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnLaporan, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 452, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jScrollPane1)
+                    .addComponent(btnLaporan, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
         jPanel2Layout.setVerticalGroup(
@@ -510,8 +558,8 @@ public class user extends javax.swing.JInternalFrame {
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -581,6 +629,72 @@ public class user extends javax.swing.JInternalFrame {
     private void txtConfirmPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtConfirmPasswordActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtConfirmPasswordActionPerformed
+
+    private void txtUsernameKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtUsernameKeyPressed
+        // TODO add your handling code here:
+        
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER)
+        {
+            txtNmLengkap.requestFocus();
+        }
+    }//GEN-LAST:event_txtUsernameKeyPressed
+
+    private void txtNmLengkapKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtNmLengkapKeyPressed
+        // TODO add your handling code here:
+        
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER)
+        {
+            cmbJenisKelamin.requestFocus();
+        }
+    }//GEN-LAST:event_txtNmLengkapKeyPressed
+
+    private void cmbJenisKelaminKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_cmbJenisKelaminKeyPressed
+        // TODO add your handling code here:
+        
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER)
+        {
+            cmbRole.requestFocus();
+        }
+    }//GEN-LAST:event_cmbJenisKelaminKeyPressed
+
+    private void cmbRoleKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_cmbRoleKeyPressed
+        // TODO add your handling code here:
+        
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER)
+        {
+            txtPassword.requestFocus();
+        }
+    }//GEN-LAST:event_cmbRoleKeyPressed
+
+    private void txtPasswordKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtPasswordKeyPressed
+        // TODO add your handling code here:
+        
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER)
+        {
+            txtConfirmPassword.requestFocus();
+        }
+    }//GEN-LAST:event_txtPasswordKeyPressed
+
+    private void txtConfirmPasswordKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtConfirmPasswordKeyPressed
+        // TODO add your handling code here:
+        
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER) {
+            if (tableUser.getSelectedRow() != -1) {
+                btnUbah.doClick();
+            } else {
+                btnTambah.doClick();
+            }
+        }
+    }//GEN-LAST:event_txtConfirmPasswordKeyPressed
+
+    private void txtHpPetugasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtHpPetugasKeyPressed
+        // TODO add your handling code here:
+        
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER)
+        {
+            cmbRole.requestFocus();
+        }
+    }//GEN-LAST:event_txtHpPetugasKeyPressed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

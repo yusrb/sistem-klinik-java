@@ -51,30 +51,29 @@ public class tindakan extends javax.swing.JInternalFrame {
     }
     
     private void autoNumber() {
-        try {
-
-            Connection line_konek = klinik.koneksi.koneksi.getDB();
-            Statement line_statemen = line_konek.createStatement();
-            String query_bukaTabel = "SELECT MAX(RIGHT(kd_tindakan,4)) AS nomor FROM t_tindakan";
-            ResultSet line_result = line_statemen.executeQuery(query_bukaTabel);
-            if (line_result.first() == false) {
-                txtKdTindakan.setText("TDK0001");
-            } else {
-                line_result.last();
-                int no = line_result.getInt(1) + 1;
-                String nomor = String.valueOf(no);
-                int oto = nomor.length();
-                switch (oto){
-                    case 1: nomor ="000" +nomor; break;
-                    case 2: nomor ="00" +nomor; break;
-                    case 3: nomor ="0" +nomor; break;
-                    case 4: nomor ="" +nomor; break;
-                        
+        String sql = "SELECT MAX(CAST(RIGHT(kd_tindakan, 4) AS UNSIGNED)) AS nomor FROM t_tindakan";
+        
+        try (Connection conn = klinik.koneksi.koneksi.getDB();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            
+            String nextKode = "TDK0001";
+            
+            if (rs.next()) {
+                Object result = rs.getObject("nomor");
+                
+                if (result != null) {
+                    int no = rs.getInt("nomor") + 1;
+                    nextKode = String.format("TDK%04d", no);
                 }
-                txtKdTindakan.setText("TDK" + nomor);
             }
-        } catch (Exception e) {
-            e.printStackTrace();//penanganan masalah
+            
+            txtKdTindakan.setText(nextKode);
+            
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, "Gagal menghasilkan nomor otomatis: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (UnsupportedOperationException e) {
+             JOptionPane.showMessageDialog(null, "Error Koneksi Database: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
     
@@ -288,6 +287,12 @@ public class tindakan extends javax.swing.JInternalFrame {
 
         jLabel1.setText("Kode Tindakan");
 
+        txtNmTindakan.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                txtNmTindakanKeyPressed(evt);
+            }
+        });
+
         jLabel2.setText("Tindakan");
 
         btnTambah.setText("Tambah");
@@ -299,6 +304,12 @@ public class tindakan extends javax.swing.JInternalFrame {
         });
 
         jLabel5.setText("Harga Tindakan (Rp)");
+
+        txtHargaTindakan.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                txtHargaTindakanKeyPressed(evt);
+            }
+        });
 
         btnUbah.setText("Ubah");
         btnUbah.setPreferredSize(new java.awt.Dimension(97, 48));
@@ -404,13 +415,11 @@ public class tindakan extends javax.swing.JInternalFrame {
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addComponent(btnLaporan, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jScrollPane1)
+                    .addComponent(btnLaporan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
         jPanel2Layout.setVerticalGroup(
@@ -418,9 +427,8 @@ public class tindakan extends javax.swing.JInternalFrame {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(btnLaporan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 339, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(137, 137, 137))
+                .addGap(20, 20, 20)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -431,17 +439,17 @@ public class tindakan extends javax.swing.JInternalFrame {
                 .addContainerGap()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(20, 20, 20))
         );
 
         pack();
@@ -493,6 +501,27 @@ public class tindakan extends javax.swing.JInternalFrame {
             Logger.getLogger(tindakan.class.getName()).log(Level.SEVERE, null, ex);
         }
     }//GEN-LAST:event_btnLaporanActionPerformed
+
+    private void txtNmTindakanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtNmTindakanKeyPressed
+        // TODO add your handling code here:
+        
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER)
+        {
+            txtHargaTindakan.requestFocus();
+        }
+    }//GEN-LAST:event_txtNmTindakanKeyPressed
+
+    private void txtHargaTindakanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtHargaTindakanKeyPressed
+        // TODO add your handling code here:
+        
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER) {
+            if (tableTindakan.getSelectedRow() != -1) {
+                btnUbah.doClick();
+            } else {
+                btnTambah.doClick();
+            }
+        }
+    }//GEN-LAST:event_txtHargaTindakanKeyPressed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

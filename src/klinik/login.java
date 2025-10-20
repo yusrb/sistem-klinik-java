@@ -26,7 +26,7 @@ public class login extends javax.swing.JFrame {
         initComponents();
         this.setLocationRelativeTo(null);
         
-        txtUsername.requestFocus();
+        txtKdPetugas.requestFocus();
     }
 
     /**
@@ -44,7 +44,7 @@ public class login extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        txtUsername = new javax.swing.JTextField();
+        txtKdPetugas = new javax.swing.JTextField();
         txtPassword = new javax.swing.JPasswordField();
         jLabel2 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
@@ -89,9 +89,9 @@ public class login extends javax.swing.JFrame {
         jLabel1.setFont(new java.awt.Font("Agency FB", 1, 23)); // NOI18N
         jLabel1.setText("SISTEM INFORMASI KLINIK");
 
-        txtUsername.addKeyListener(new java.awt.event.KeyAdapter() {
+        txtKdPetugas.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyPressed(java.awt.event.KeyEvent evt) {
-                txtUsernameKeyPressed(evt);
+                txtKdPetugasKeyPressed(evt);
             }
         });
 
@@ -102,7 +102,7 @@ public class login extends javax.swing.JFrame {
         });
 
         jLabel2.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
-        jLabel2.setText("Username");
+        jLabel2.setText("Kode Petugas");
 
         jLabel4.setFont(new java.awt.Font("Tahoma", 0, 18)); // NOI18N
         jLabel4.setText("Password");
@@ -179,7 +179,7 @@ public class login extends javax.swing.JFrame {
                 .addGap(45, 45, 45)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(jLabel2)
-                    .addComponent(txtUsername)
+                    .addComponent(txtKdPetugas)
                     .addComponent(jLabel4)
                     .addComponent(txtPassword, javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(btnLogin, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 349, Short.MAX_VALUE))
@@ -207,7 +207,7 @@ public class login extends javax.swing.JFrame {
                 .addGap(23, 23, 23)
                 .addComponent(jLabel2)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtKdPetugas, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel4)
                 .addGap(3, 3, 3)
@@ -251,21 +251,21 @@ public class login extends javax.swing.JFrame {
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
         // TODO add your handling code here:
-        String username = txtUsername.getText();
+        String kdPetugas1 = txtKdPetugas.getText();
         String password = new String(txtPassword.getPassword());
 
-        if (username.isEmpty() || password.isEmpty()) {
+        if (kdPetugas1.isEmpty() || password.isEmpty()) {
             JOptionPane.showMessageDialog(null, "Username dan Password tidak boleh kosong!", "Login Gagal", JOptionPane.ERROR_MESSAGE);
-            txtUsername.setText("");
+            txtKdPetugas.setText("");
             txtPassword.setText("");
-            txtUsername.requestFocus();
+            txtKdPetugas.requestFocus();
             return;
         }
 
-        String sqlPetugas = "SELECT kd_petugas, role FROM t_petugas WHERE username = ? AND password = ?";
+        String sqlPetugas = "SELECT kd_petugas, role FROM t_petugas WHERE kd_petugas = ? AND password = ?";
         try (Connection conn = koneksi.getDB();
              PreparedStatement pst = conn.prepareStatement(sqlPetugas)) {
-            pst.setString(1, username);
+            pst.setString(1, kdPetugas1);
             pst.setString(2, password);
             try (ResultSet rs = pst.executeQuery()) {
                 if (rs.next()) {
@@ -285,7 +285,7 @@ public class login extends javax.swing.JFrame {
         String sqlDokter = "SELECT kd_dokter FROM t_dokter WHERE kd_dokter = ?";
         try (Connection conn = koneksi.getDB();
              PreparedStatement pst = conn.prepareStatement(sqlDokter)) {
-            pst.setString(1, username);
+            pst.setString(1, kdPetugas1);
             try (ResultSet rs = pst.executeQuery()) {
                 if (rs.next() && password.equals("akudokter")) {
                     String kdDokter = rs.getString("kd_dokter");
@@ -301,18 +301,17 @@ public class login extends javax.swing.JFrame {
         }
 
         JOptionPane.showMessageDialog(null, "Username atau Password salah!", "Login Gagal", JOptionPane.ERROR_MESSAGE);
-        txtUsername.setText("");
         txtPassword.setText("");
-        txtUsername.requestFocus();
+        txtKdPetugas.requestFocus();
     }//GEN-LAST:event_btnLoginActionPerformed
 
-    private void txtUsernameKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtUsernameKeyPressed
+    private void txtKdPetugasKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtKdPetugasKeyPressed
         // TODO add your handling code here:
         
         if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER) {
             txtPassword.requestFocus();
         }
-    }//GEN-LAST:event_txtUsernameKeyPressed
+    }//GEN-LAST:event_txtKdPetugasKeyPressed
 
     private void txtPasswordKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtPasswordKeyPressed
         // TODO add your handling code here:
@@ -372,7 +371,7 @@ public class login extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JTextField jTextField2;
+    private javax.swing.JTextField txtKdPetugas;
     private javax.swing.JPasswordField txtPassword;
-    private javax.swing.JTextField txtUsername;
     // End of variables declaration//GEN-END:variables
 }

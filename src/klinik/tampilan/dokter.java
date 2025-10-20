@@ -34,8 +34,6 @@ public class dokter extends javax.swing.JInternalFrame {
     public void kosong() {
         txtNmDokter.setText("");
         txtHpDokter.setText("");
-        txtPassword.setText("");
-        txtConfirmPassword.setText("");
         cmbJenisKelamin.setSelectedIndex(0);
         cmbSpesialis.setSelectedIndex(0);
         btnTambah.setEnabled(true);
@@ -75,25 +73,22 @@ public class dokter extends javax.swing.JInternalFrame {
     }
     
     private void simpan() {
-        if (txtNmDokter.getText().isEmpty() || txtHpDokter.getText().isEmpty() ||
-            txtPassword.getText().isEmpty() || txtConfirmPassword.getText().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Semua field wajib diisi", "Peringatan", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (!txtPassword.getText().equals(txtConfirmPassword.getText())) {
-            JOptionPane.showMessageDialog(this, "Password dan konfirmasi password tidak cocok", "Peringatan", JOptionPane.WARNING_MESSAGE);
+        if (txtNmDokter.getText().isEmpty() || txtHpDokter.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nama Dokter dan No HP tidak boleh kosong", "Peringatan", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        String sql = "INSERT INTO t_dokter (kd_dokter, nama_dokter, jenis_kelamin, no_hp, spesialis, password) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO t_dokter (kd_dokter, nama_dokter, jenis_kelamin, no_hp, spesialis) VALUES (?, ?, ?, ?, ?)";
+
         try (Connection conn = klinik.koneksi.koneksi.getDB();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
             pstmt.setString(1, txtKdDokter.getText());
             pstmt.setString(2, txtNmDokter.getText());
             pstmt.setString(3, cmbJenisKelamin.getSelectedItem().toString());
             pstmt.setString(4, txtHpDokter.getText());
             pstmt.setString(5, cmbSpesialis.getSelectedItem().toString());
-            pstmt.setString(6, txtPassword.getText()); // Store plain password (consider hashing in production)
+
             pstmt.executeUpdate();
             JOptionPane.showMessageDialog(this, "Berhasil menambahkan dokter baru", "Sukses", JOptionPane.INFORMATION_MESSAGE);
             loadData();
@@ -102,28 +97,18 @@ public class dokter extends javax.swing.JInternalFrame {
             JOptionPane.showMessageDialog(this, "Gagal memasukkan data: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
-    
+
     private void ubah() {
         if (txtNmDokter.getText().isEmpty() || txtHpDokter.getText().isEmpty()) {
             JOptionPane.showMessageDialog(this, "Nama Dokter dan No HP tidak boleh kosong", "Peringatan", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (!txtPassword.getText().isEmpty() && !txtPassword.getText().equals(txtConfirmPassword.getText())) {
-            JOptionPane.showMessageDialog(this, "Password dan konfirmasi password tidak cocok", "Peringatan", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         int konfirmasi = JOptionPane.showConfirmDialog(this, "Apakah Anda yakin ingin mengubah data dokter ini?", "Konfirmasi Ubah", JOptionPane.YES_NO_OPTION);
         if (konfirmasi != JOptionPane.YES_OPTION) return;
 
-        String sql;
+        String sql = "UPDATE t_dokter SET nama_dokter = ?, jenis_kelamin = ?, no_hp = ?, spesialis = ? WHERE kd_dokter = ?";
         int paramIndex = 1;
-
-        if (txtPassword.getText().isEmpty()) {
-            sql = "UPDATE t_dokter SET nama_dokter = ?, jenis_kelamin = ?, no_hp = ?, spesialis = ? WHERE kd_dokter = ?";
-        } else {
-            sql = "UPDATE t_dokter SET nama_dokter = ?, jenis_kelamin = ?, no_hp = ?, spesialis = ?, password = ? WHERE kd_dokter = ?";
-        }
 
         try (Connection conn = klinik.koneksi.koneksi.getDB();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -133,11 +118,7 @@ public class dokter extends javax.swing.JInternalFrame {
             pstmt.setString(paramIndex++, txtHpDokter.getText());
             pstmt.setString(paramIndex++, cmbSpesialis.getSelectedItem().toString());
 
-            if (!txtPassword.getText().isEmpty()) {
-                pstmt.setString(paramIndex++, txtPassword.getText());
-            }
-
-            pstmt.setString(paramIndex, txtKdDokter.getText());
+            pstmt.setString(paramIndex, txtKdDokter.getText()); 
 
             pstmt.executeUpdate();
             JOptionPane.showMessageDialog(this, "Berhasil mengubah data dokter", "Sukses", JOptionPane.INFORMATION_MESSAGE);
@@ -186,8 +167,6 @@ public class dokter extends javax.swing.JInternalFrame {
         cmbJenisKelamin.setSelectedItem(tableDokter.getValueAt(row, 2).toString());
         txtHpDokter.setText(tableDokter.getValueAt(row, 3).toString());
         cmbSpesialis.setSelectedItem(tableDokter.getValueAt(row, 4).toString());
-        txtPassword.setText(""); // Do not populate password for security
-        txtConfirmPassword.setText("");
     }
     
     private void cetak() {
@@ -296,10 +275,6 @@ public class dokter extends javax.swing.JInternalFrame {
         cmbSpesialis = new javax.swing.JComboBox<>();
         jLabel3 = new javax.swing.JLabel();
         cmbJenisKelamin = new javax.swing.JComboBox<>();
-        jLabel8 = new javax.swing.JLabel();
-        txtConfirmPassword = new javax.swing.JPasswordField();
-        jLabel7 = new javax.swing.JLabel();
-        txtPassword = new javax.swing.JPasswordField();
         jPanel2 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tableDokter = new javax.swing.JTable();
@@ -315,6 +290,12 @@ public class dokter extends javax.swing.JInternalFrame {
 
         jLabel1.setText("Kode Dokter");
 
+        txtNmDokter.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                txtNmDokterKeyPressed(evt);
+            }
+        });
+
         jLabel2.setText("Nama Dokter");
 
         btnTambah.setText("Tambah");
@@ -326,6 +307,12 @@ public class dokter extends javax.swing.JInternalFrame {
         });
 
         jLabel5.setText("Nomor Handphone Dokter");
+
+        txtHpDokter.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                txtHpDokterKeyPressed(evt);
+            }
+        });
 
         btnUbah.setText("Ubah");
         btnUbah.setPreferredSize(new java.awt.Dimension(97, 48));
@@ -354,24 +341,18 @@ public class dokter extends javax.swing.JInternalFrame {
         jLabel6.setText("Spesialis Dokter");
 
         cmbSpesialis.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Umum", "Spesialis THT", "Spesialis Gigi" }));
+        cmbSpesialis.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                cmbSpesialisKeyPressed(evt);
+            }
+        });
 
         jLabel3.setText("Jenis Kelamin");
 
         cmbJenisKelamin.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Laki-Laki", "Perempuan" }));
-
-        jLabel8.setText("Konfirmasi Password");
-
-        txtConfirmPassword.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtConfirmPasswordActionPerformed(evt);
-            }
-        });
-
-        jLabel7.setText("Password");
-
-        txtPassword.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtPasswordActionPerformed(evt);
+        cmbJenisKelamin.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                cmbJenisKelaminKeyPressed(evt);
             }
         });
 
@@ -382,34 +363,27 @@ public class dokter extends javax.swing.JInternalFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btnTambah, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(btnUbah, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(btnHapus, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(btnKosong, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnTambah, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnUbah, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnHapus, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnKosong, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(cmbSpesialis, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(txtPassword)
-                    .addComponent(txtConfirmPassword, javax.swing.GroupLayout.DEFAULT_SIZE, 230, Short.MAX_VALUE)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(jLabel1)
-                                .addComponent(txtNmDokter, javax.swing.GroupLayout.DEFAULT_SIZE, 230, Short.MAX_VALUE)
-                                .addComponent(jLabel2)
-                                .addComponent(txtKdDokter, javax.swing.GroupLayout.DEFAULT_SIZE, 230, Short.MAX_VALUE)
-                                .addComponent(jLabel5)
-                                .addComponent(txtHpDokter, javax.swing.GroupLayout.DEFAULT_SIZE, 230, Short.MAX_VALUE)
-                                .addComponent(jLabel6)
-                                .addComponent(jLabel3)
-                                .addComponent(cmbJenisKelamin, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                            .addComponent(jLabel7)
-                            .addComponent(jLabel8))
-                        .addGap(0, 0, Short.MAX_VALUE)))
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                        .addComponent(jLabel1)
+                        .addComponent(txtNmDokter, javax.swing.GroupLayout.DEFAULT_SIZE, 230, Short.MAX_VALUE)
+                        .addComponent(jLabel2)
+                        .addComponent(txtKdDokter, javax.swing.GroupLayout.DEFAULT_SIZE, 230, Short.MAX_VALUE)
+                        .addComponent(jLabel5)
+                        .addComponent(txtHpDokter, javax.swing.GroupLayout.DEFAULT_SIZE, 230, Short.MAX_VALUE)
+                        .addComponent(jLabel6)
+                        .addComponent(jLabel3)
+                        .addComponent(cmbJenisKelamin, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                 .addContainerGap())
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(14, 14, 14)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(txtKdDokter, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -429,22 +403,14 @@ public class dokter extends javax.swing.JInternalFrame {
                 .addComponent(jLabel6)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(cmbSpesialis, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel7)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabel8)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtConfirmPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(16, 16, 16)
-                .addComponent(btnTambah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnUbah, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnHapus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnKosong, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(btnKosong, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("Daftar Dokter"));
@@ -482,10 +448,8 @@ public class dokter extends javax.swing.JInternalFrame {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addComponent(btnLaporan, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(btnLaporan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jScrollPane1))
                 .addContainerGap())
         );
         jPanel2Layout.setVerticalGroup(
@@ -493,9 +457,8 @@ public class dokter extends javax.swing.JInternalFrame {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(btnLaporan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(3, 3, 3)
-                .addComponent(jScrollPane1)
-                .addContainerGap())
+                .addGap(20, 20, 20)
+                .addComponent(jScrollPane1))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -506,15 +469,17 @@ public class dokter extends javax.swing.JInternalFrame {
                 .addContainerGap()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+            .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))
                     .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
@@ -566,13 +531,43 @@ public class dokter extends javax.swing.JInternalFrame {
         cetak();
     }//GEN-LAST:event_btnLaporanActionPerformed
 
-    private void txtConfirmPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtConfirmPasswordActionPerformed
+    private void txtNmDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtNmDokterKeyPressed
         // TODO add your handling code here:
-    }//GEN-LAST:event_txtConfirmPasswordActionPerformed
+        
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER) {
+            cmbJenisKelamin.requestFocus();
+        };
+    }//GEN-LAST:event_txtNmDokterKeyPressed
 
-    private void txtPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPasswordActionPerformed
+    private void cmbJenisKelaminKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_cmbJenisKelaminKeyPressed
         // TODO add your handling code here:
-    }//GEN-LAST:event_txtPasswordActionPerformed
+        
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER)
+        {
+            txtHpDokter.requestFocus();
+        }
+    }//GEN-LAST:event_cmbJenisKelaminKeyPressed
+
+    private void txtHpDokterKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtHpDokterKeyPressed
+        // TODO add your handling code here:
+        
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER)
+        {
+            cmbSpesialis.requestFocus();
+        }
+    }//GEN-LAST:event_txtHpDokterKeyPressed
+
+    private void cmbSpesialisKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_cmbSpesialisKeyPressed
+        // TODO add your handling code here:
+        
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER) {
+            if (tableDokter.getSelectedRow() != -1) {
+                btnUbah.doClick();
+            } else {
+                btnTambah.doClick();
+            }
+        }
+    }//GEN-LAST:event_cmbSpesialisKeyPressed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -588,16 +583,12 @@ public class dokter extends javax.swing.JInternalFrame {
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable tableDokter;
-    private javax.swing.JPasswordField txtConfirmPassword;
     private javax.swing.JTextField txtHpDokter;
     private javax.swing.JTextField txtKdDokter;
     private javax.swing.JTextField txtNmDokter;
-    private javax.swing.JPasswordField txtPassword;
     // End of variables declaration//GEN-END:variables
 }
